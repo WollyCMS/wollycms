@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { generateOgBuffer } from '../src/og/generate.js';
 import { defaultTemplate, type OgTemplateData } from '../src/og/template.js';
 
 describe('OG Template', () => {
@@ -42,5 +43,20 @@ describe('OG Template', () => {
     const top = (node.props.children as any[])[0];
     const bar = top.props.children[0];
     expect(bar.props.style.backgroundColor).toBe('#FF0000');
+  });
+});
+
+describe('OG image generation on Node', () => {
+  it('renders a 1200 × 630 PNG with the bundled fonts', async () => {
+    const image = await generateOgBuffer({
+      title: 'Research & design',
+      description: 'A short introduction to typography.',
+      contentType: 'Article',
+      siteName: 'Example',
+    });
+    expect(image).not.toBeNull();
+    const sharp = (await import('sharp')).default;
+    const metadata = await sharp(image!).metadata();
+    expect(metadata).toMatchObject({ format: 'png', width: 1200, height: 630 });
   });
 });

@@ -25,8 +25,9 @@ function loadFonts() {
   if (fontsCache) return fontsCache;
   // Resolve __dirname lazily — import.meta.url is undefined on Workers
   const __dirname = dirname(fileURLToPath(import.meta.url));
-  const regular = readFileSync(join(__dirname, 'fonts', 'Inter-Regular.woff2'));
-  const bold = readFileSync(join(__dirname, 'fonts', 'Inter-Bold.woff2'));
+  // Satori's OpenType parser supports WOFF, but cannot decode WOFF2.
+  const regular = readFileSync(join(__dirname, 'fonts', 'Inter-Regular.woff'));
+  const bold = readFileSync(join(__dirname, 'fonts', 'Inter-Bold.woff'));
   fontsCache = [
     { name: 'Inter', data: regular.buffer.slice(regular.byteOffset, regular.byteOffset + regular.byteLength), weight: 400 as const, style: 'normal' as const },
     { name: 'Inter', data: bold.buffer.slice(bold.byteOffset, bold.byteOffset + bold.byteLength), weight: 700 as const, style: 'normal' as const },
