@@ -94,12 +94,9 @@ export async function ftsSearch(
       .map((w) => `"${w.replace(/"/g, '')}"*`)
       .join(' ');
 
-    const result = await db.run(
+    const rows = await db.all(
       sql`SELECT page_id, rank FROM pages_fts WHERE pages_fts MATCH ${ftsQuery} ORDER BY rank LIMIT ${limit}`,
-    );
-    const rows = (result as unknown as { rows: Array<{ page_id: number; rank: number }> }).rows
-      ?? (result as unknown as Array<{ page_id: number; rank: number }>);
-    if (!Array.isArray(rows)) return [];
+    ) as Array<{ page_id: number; rank: number }>;
     return rows.map((r: { page_id: number; rank: number }) => ({ pageId: r.page_id, rank: r.rank }));
   } catch {
     return [];
