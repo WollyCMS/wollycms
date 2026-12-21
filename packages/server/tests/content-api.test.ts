@@ -3,6 +3,7 @@ import packageJson from '../package.json' with { type: 'json' };
 import { versionMediaUrl } from '../src/api/content/media.js';
 import { env } from '../src/env.js';
 import { initR2Storage, resetStorage } from '../src/media/storage.js';
+import { indexPage, deindexPage } from '../src/search-index.js';
 import { setupTestDatabase } from './setup.js';
 
 let app: typeof import('../src/app.js').default;
@@ -356,6 +357,19 @@ describe('GET /api/content/search', () => {
     const body = await res.json();
     expect(body.data.length).toBeGreaterThan(0);
     expect(body.meta.query).toBe('Home');
+  });
+
+  it('finds a published page by a term present only in its indexed body', async () => {
+    const page = (await (await get('/api/content/pages/admissions')).json()).data;
+    await indexPage(page.id, page.title, page.slug, 'quartzneedle', null);
+    try {
+      const res = await get('/api/content/search?q=quartzneedle');
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.data.map((result: { id: number }) => result.id)).toEqual([page.id]);
+    } finally {
+      await deindexPage(page.id);
+    }
   });
 
   it('respects limit parameter', async () => {

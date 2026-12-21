@@ -4,6 +4,7 @@ import { getDb } from '../../db/index.js';
 import { pages, contentTypes } from '../../db/schema/index.js';
 import { cacheGet, cacheSet } from '../../cache.js';
 import { ftsSearch } from '../../search-index.js';
+import { getDialect } from '../../env.js';
 import { loadConfig } from '../admin/config.js';
 
 const app = new Hono();
@@ -36,7 +37,10 @@ app.get('/', async (c) => {
   const db = getDb();
 
   // Try FTS5 first
-  const ftsResults = await ftsSearch(q, limit * 2); // fetch extra to allow filtering
+  // Fetch extra for filtering. Leave room for the other bound parameters in
+  // D1's 100-parameter query limit when looking up matched pages.
+  const ftsLimit = getDialect() === 'd1' ? Math.min(limit * 2, 90) : limit * 2;
+  const ftsResults = await ftsSearch(q, ftsLimit);
 
   type SearchRow = { id: number; typeSlug: string; title: string; slug: string; locale: string; metaDescription: string | null; updatedAt: string; publishedAt: string | null };
   let rows: SearchRow[];
