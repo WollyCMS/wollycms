@@ -4,7 +4,7 @@
 #
 # Prerequisites:
 #   1. Create D1 database:  wrangler d1 create wollycms-db
-#   2. Create R2 bucket:    wrangler r2 create wollycms-media
+#   2. Create R2 bucket:    wrangler r2 bucket create wollycms-media
 #   3. Set secrets:         wrangler secret put JWT_SECRET
 #   4. Build:               npm run build:worker
 #   5. Deploy:              wrangler deploy
